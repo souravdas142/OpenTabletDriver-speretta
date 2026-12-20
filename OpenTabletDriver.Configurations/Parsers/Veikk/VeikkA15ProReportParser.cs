@@ -14,9 +14,10 @@ namespace OpenTabletDriver.Configurations.Parsers.Veikk
             return report[1] switch
             {
                 0x41 when report[2] is 0xC0 => new OutOfRangeReport(report),
+                0x41 when report.Length >= 13 => new VeikkTiltTabletReport(report),
                 0x41 => new VeikkA15TabletReport(report),
-                0x42 when report[2] is 0x01 => new VeikkA15ProAuxReport(report, auxState, wheelButtonState),
                 0x42 when report[2] is 0x03 => new VeikkRelativeWheelReport(report),
+                0x42 => new VeikkA15ProAuxReport(report, auxState, wheelButtonState),
                 0x43 => new DeviceReport(report), // touchpad report not supported yet
                 _ => new DeviceReport(report),
             };

@@ -21,6 +21,22 @@ namespace OpenTabletDriver.Tests.Parsers
         }
 
         [Fact]
+        public void TiltPenReportIsParsed()
+        {
+            var parser = new VeikkA15ProReportParser();
+            var report = parser.Parse([0x09, 0x41, 0x02, 0x34, 0x12, 0x01, 0x78, 0x56, 0x02, 0x00, 0x04, 0x05, 0xFB]);
+
+            var tabletReport = Assert.IsAssignableFrom<ITabletReport>(report);
+            var tiltReport = Assert.IsAssignableFrom<ITiltReport>(report);
+            Assert.Equal(0x11234, tabletReport.Position.X);
+            Assert.Equal(0x25678, tabletReport.Position.Y);
+            Assert.Equal(0x0400u, tabletReport.Pressure);
+            Assert.Equal(new[] { true, false }, tabletReport.PenButtons);
+            Assert.Equal(5, tiltReport.Tilt.X);
+            Assert.Equal(-5, tiltReport.Tilt.Y);
+        }
+
+        [Fact]
         public void OutOfRangePenReportIsParsed()
         {
             var parser = new VeikkA15ProReportParser();
@@ -83,12 +99,20 @@ namespace OpenTabletDriver.Tests.Parsers
         }
 
         [Fact]
+        public void NonWheelAuxSubtypeIsParsedAsAux()
+        {
+            var parser = new VeikkA15ProReportParser();
+            var report = parser.Parse([0x09, 0x42, 0x02, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00]);
+
+            Assert.Equal(ExpectedButtons(0), Assert.IsAssignableFrom<IAuxReport>(report).AuxButtons);
+        }
+
+        [Fact]
         public void UnsupportedReportsAreIgnored()
         {
             var parser = new VeikkA15ProReportParser();
 
             Assert.IsType<DeviceReport>(parser.Parse([0x09, 0x81, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]));
-            Assert.IsType<DeviceReport>(parser.Parse([0x09, 0x42, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]));
             Assert.IsType<DeviceReport>(parser.Parse([0x09, 0x43, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]));
         }
 
